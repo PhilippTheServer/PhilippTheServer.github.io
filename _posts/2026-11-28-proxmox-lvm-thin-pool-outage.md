@@ -7,43 +7,41 @@ tags: [storage, reliability, alerting]
 description: "A full LVM thin pool froze three of my Proxmox VMs for about seven hours. Here is what the guest metrics missed and how recovery played out."
 ---
 
-On November 24, three VMs on my Proxmox host stopped doing useful work. My development VM was unreachable, a shop returned a 502, and a background poller stopped polling. Proxmox's `qm list` still called all three `running`. One guest had 64 GB free according to `df`. The LVM thin pool underneath it had no space left.
-
-All three observations were correct. I had been relying on the first two to tell me about the third.
+Atlas is my home server. It runs Proxmox, which lets me run several virtual machines on one host. One VM runs my coding tools and builds, another hosts a staging shop, and a third runs a background poller. A fourth serves [local language models for my coding agents](/posts/atlas-agentic-ops/). Each VM sees its own virtual disks, but Proxmox can store those disks in the same pool. All four had a disk on the pool that filled.
 
 ## The problem
 
-A thin-provisioned virtual disk presents its full logical size to the guest, but the host allocates backing blocks as they are needed. On this pool I had provisioned **444 GiB of virtual disks on 238 GiB of backing storage**. That worked as long as the guests collectively used less than the pool could supply. Each guest's `df` could tell me how much room it had inside its own filesystem. None of them could tell me whether the host could back the next write.
+On November 24, the development VM stopped responding, the shop returned a 502, and the poller stopped polling. Proxmox still listed all three as `running`. How could the host report that the VMs were running while the services inside them had stalled? And how could I get the services back without making things worse?
 
-Five days before the outage, writing a model disk took the pool from 51% to 87%. An overnight coding session then generated more Rust build output in `target/`. The build had plenty of room from the guest's point of view. From the host's, it was spending the last of a budget it couldn't see.
+With LVM thin provisioning, a virtual disk presents its full logical size to the guest, but the host allocates backing blocks as writes need them. On this pool I had provisioned **444 GiB of virtual disks on 238 GiB of backing storage**. That worked as long as the guests collectively used less than the pool could supply. One guest's `df` showed 64 GB free inside its own filesystem. That was a valid reading; it couldn't tell me whether Proxmox had room to back the next write.
 
-At about 04:40 CET, the kernel switched the pool to out-of-data-space error mode. QEMU paused the three guests that hit write errors and reported `io-error` through QMP. `qm list` still showed the VMs as running because their QEMU processes were alive. Here is a sanitized summary of the two status views for an affected guest, with identifiers omitted:
+## Working through it
+
+At 10:26 CET I requested reboots for the three stuck VMs. All three Proxmox API calls timed out. I took that to mean the reboots wouldn't happen.
+
+The kernel log put the storage failure at about 04:40 CET: the pool had run out of data space and switched to returning I/O errors. QEMU paused the three guests when they hit write errors. Comparing the Proxmox VM list with QMP, QEMU's management interface, showed where `running` had misled me. Here are the two status views for the same affected guest, with identifiers omitted:
 
 ```text
 qm list        → STATUS: running
 QMP state      → qmpstatus: io-error
 ```
 
-The model-serving VM kept answering during the incident, despite having a disk on the same pool. A full pool doesn't flip every guest's power switch at once; the failures show up when workloads hit the unavailable writes.
+`qm list` was reporting that the QEMU process was alive. `qmpstatus` explained why the guest inside it wasn't making progress. The model-serving VM kept answering during the incident despite having a disk on the same pool. The failures showed up when a workload hit a write the pool couldn't accept.
 
-Prometheus already had a time series for pool usage. The monitoring stack that collected it had no alert rule that would reach me. The pool had spent most of five days above 85%, so this was a warning I could have acted on. It was also a perfectly good graph.
-
-## Working through it
-
-At 10:26 I requested reboots for the three stuck VMs. The Proxmox API calls timed out. I read that as the reboots having failed. The timeout meant Proxmox had stopped waiting; it didn't mean the guests would never receive the power-down requests.
-
-The first thing I needed was room for writes. I used Ansible to check the destination had room and live-relocate the 100 GiB model disk to another pool. Model serving stayed up, and the exhausted pool dropped to 63.7% used and returned to write mode at 12:03. The playbook checked the pool before resuming the guests: pressing resume while the backing store still can't accept writes just puts the guests back in front of the same failure.
-
-Within 2–14 seconds of resuming, all three guests shut down cleanly. Their previous-boot journals ended in `systemd-shutdown`: the power-down requests from 10:26 had finally run. I extended the playbook to handle that state, starting the stopped guests configured to start on boot, then waiting and checking QMP again. By 12:07 the services answered, about seven and a half hours after the pool filled. A repeat playbook run made no changes.
-
-The practical lesson for me was to treat a timed-out power request as unresolved. I now check why a guest is paused before issuing one, and check a resumed guest again after it has had time to process pending events. The disk move made sense here because I had a suitable disk to relocate and verified room for it elsewhere. The order of operations matters more than the particular move.
+The usage history showed that writing the model disk five days earlier had taken the pool from 51% to 87%. An overnight coding session then generated more Rust build output in `target/`. The build was spending the last of a budget it couldn't see. Prometheus had recorded the pool sitting above 85% for most of those five days, but the stack collecting that metric had no alert that would reach me. It was a perfectly good graph.
 
 ## The solution
 
+First I needed room for writes. I used Ansible to check that another pool had room and move the 100 GiB model disk there while its VM was still running. Model serving stayed up, and the exhausted pool dropped to 63.7% used and returned to write mode at 12:03 CET. The playbook checked that the pool was writable before resuming the guests.
+
+Within 2–14 seconds of resuming, all three guests shut down cleanly. Their previous-boot journals ended in `systemd-shutdown`: the power-down requests from 10:26 had finally run. I extended the playbook to handle that state, starting the stopped guests configured to start on boot, then waiting and checking QMP again. By 12:07 the services answered, about seven and a half hours after the pool filled. A repeat playbook run made no changes.
+
+The API timeout had ended the wait without canceling the queued power-down. Recovery meant getting storage writable, resuming the guests, and checking again after those guests had time to act on the earlier requests.
+
 I provisioned three Grafana rules with a Telegram route. The storage capacity rule checks each pool's data and metadata usage and uses the higher value: either crossing 85% is enough. The freshness rule checks the collector's own timestamp and trips when the last snapshot is more than 300 seconds old. A collector can stop updating while Prometheus continues to scrape its last export; a steady line on the graph can be stale rather than stable.
 
-Both storage rules also treat a query with no data as alerting. That catches a different failure from stale values, though it doesn't guarantee detection of every missing individual series while others are still present. The third rule watches the development VM's root filesystem at 90%, with no data treated as OK. The rules evaluate every minute and use a five-minute pending period for threshold breaches. After deployment, Grafana showed all three rules healthy and in their normal state, and Telegram's API accepted a receiver test. That verified the configured route as far as the API; it wasn't a live test of every failure condition.
+Both storage rules also treat a query with no data as alerting. That catches a different failure from stale values, though it doesn't guarantee detection of every missing individual series while others are still present. The third rule watches the development VM's root filesystem at 90%, with no data treated as OK. The rules evaluate every minute and use a five-minute pending period for threshold breaches. After deployment, Grafana showed all three rules healthy and in their normal state, and its Telegram receiver test reported success. That verified the receiver from Grafana's side; I didn't reproduce each failure to test whether it would page me.
 
 ## Conclusion
 
-I also cleared old build output, bringing the original pool down to 50.6%. It still backs **344 GiB of virtual disks on 238 GiB of capacity**. The extra headroom buys time, and the alerts give me a chance to use it. The capacity I need to watch is the one the guests share, even when every guest reports room of its own.
+I also cleared old build output, bringing the original pool down to 50.6%. It still backs **344 GiB of virtual disks on 238 GiB of capacity**. The extra headroom buys time, and the alerts give me a chance to use it. If a VM stops responding while Proxmox says it's running, I'll check QEMU's guest state and the shared pool before asking for a reboot. Guest free space is useful for deciding what to clean up inside a VM; the pool is where I need warning before several VMs stall together.
