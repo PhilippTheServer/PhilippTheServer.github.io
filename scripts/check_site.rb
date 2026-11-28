@@ -421,12 +421,11 @@ ARTICLES.each do |slug|
   words = posting["wordCount"].to_i
   fail!("posts/#{slug}/: wordCount is #{words}, which cannot be right") if words < 200
 
-  # Every article carries the four-part shape. It is the thing that makes them articles
-  # rather than notes, and it is invisible in a build that merely succeeds.
-  ["The problem", "Working through it", "The solution", "Conclusion"].each do |heading|
-    unless html.match?(%r{<h2[^>]*>\s*#{Regexp.escape(heading)}\s*</h2>}i)
-      fail!("posts/#{slug}/: missing the '#{heading}' section")
-    end
+  # Keep the published archive valid and support the six-part article outline.
+  headings = html.scan(%r{<h2\b[^>]*>([^<]*)</h2>}i).flatten.map { |heading| heading.strip.downcase }
+  legacy = ["the problem", "working through it", "the solution", "conclusion"]
+  unless headings == %w[given asked context solving solution conclusion] || (legacy - headings).empty?
+    fail!("posts/#{slug}/: expected the six-part outline in order or all four legacy sections")
   end
 
   # And at least one code example, because an article claiming to be reconstructable
