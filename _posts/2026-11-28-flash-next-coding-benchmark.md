@@ -34,9 +34,15 @@ The median actually went up by 1.2 seconds. I'd call IQ3 faster across this batc
 
 ### OpenCode and the cost of the long tail
 
-On November 19–20 I ran IQ3 through OpenCode on the same exercises, with thinking disabled. The agent could inspect files, edit them, run tests and try again within a 600-second limit. I scored the resulting files with the original exercise tests, even if the agent timed out. There was no equivalent to Aider's first attempt.
+On November 19–20 I ran IQ3 through OpenCode on the same exercises, with thinking disabled. The agent could inspect files, edit them, run tests and try again within a 600-second limit. I scored the resulting files with the original exercise tests, even if the agent timed out. OpenCode's edit-and-test loop has no equivalent to Aider's first attempt.
 
-OpenCode passed **196 of 225 exercises (87.1%)**. Its median was **44.6 seconds**, down from Aider IQ3's 49.7, but its mean rose to **140.7 seconds**, from 85.4. There were **23 agent timeouts**. One of those still passed the final tests: the code was finished, even if the agent hadn't reached the same conclusion. An exit status tells me how the process ended; the tests tell me what it left behind. I want both in the results.
+| Setup | First-attempt passes | Final passes | Median time | Mean time |
+| --- | ---: | ---: | ---: | ---: |
+| Aider · IQ3_XXS · medium reasoning (reference) | 84/225 | 182/225 (80.9%) | 49.7 s | 85.4 s |
+| OpenCode · IQ3_XXS · medium reasoning (not run) | — | — | — | — |
+| OpenCode · IQ3_XXS · thinking off | — | 196/225 (87.1%) | 44.6 s | 140.7 s |
+
+OpenCode had **23 agent timeouts**. One of those still passed the final tests: the code was finished, even if the agent hadn't reached the same conclusion. An exit status tells me how the process ended; the tests tell me what it left behind. I want both in the results.
 
 I changed the harness and the reasoning setting together, and I didn't run an OpenCode control with medium reasoning. The two setups are useful to compare as workflows, but the extra 14 passes can't be attributed to turning thinking off. The shorter median is useful if I'm watching one task; the higher mean and the timeouts matter when I've queued 225 of them.
 
