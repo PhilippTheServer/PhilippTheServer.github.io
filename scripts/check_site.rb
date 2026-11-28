@@ -421,10 +421,12 @@ ARTICLES.each do |slug|
   words = posting["wordCount"].to_i
   fail!("posts/#{slug}/: wordCount is #{words}, which cannot be right") if words < 200
 
-  # Keep the published archive valid and support the six-part article outline.
-  headings = html.scan(%r{<h2\b[^>]*>([^<]*)</h2>}i).flatten.map { |heading| heading.strip.downcase }
+  # The six-part outline uses stable anchors so its visible headings can fit the article.
+  sections = html.scan(%r{<h2\b([^>]*)>(.*?)</h2>}im)
+  anchors = sections.map { |attrs, _title| attrs[/\sid="([^"]+)"/, 1] }
+  headings = sections.map { |_attrs, title| title.strip.downcase }
   legacy = ["the problem", "working through it", "the solution", "conclusion"]
-  unless headings == %w[given asked context solving solution conclusion] || (legacy - headings).empty?
+  unless anchors == %w[given asked context solving solution conclusion] || (legacy - headings).empty?
     fail!("posts/#{slug}/: expected the six-part outline in order or all four legacy sections")
   end
 
