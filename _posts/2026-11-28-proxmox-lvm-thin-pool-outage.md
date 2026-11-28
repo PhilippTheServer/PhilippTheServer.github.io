@@ -2,7 +2,7 @@
 layout: post
 title: "When My Proxmox Thin Pool Filled Up"
 date: 2026-11-28 00:20:00 +0100
-tags: [proxmox, lvm, storage, monitoring, postmortem]
+tags: [storage, reliability, alerting]
 description: "A full LVM thin pool froze three of my Proxmox VMs for about seven hours. Here is what the guest metrics missed and how recovery played out."
 ---
 
