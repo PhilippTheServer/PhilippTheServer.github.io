@@ -1642,6 +1642,31 @@
    ],
    "source": "daily",
    "problem": "A diet system without a kitchen treats the pantry as a number, but stock is physical and expires, cooking is a confirmed fact, ml is not g, and shopping touches money, so daily 2.0 plans around lots and confirmed cooking runs while the agent prepares the Picnic cart and the owner still checks out."
+  },
+  {
+   "n": 125,
+   "date": "2026-11-28",
+   "slug": "flash-next-coding-benchmark",
+   "title": "Flash-Next: Decode Speed and Coding Time",
+   "labels": [
+    "llm",
+    "testing"
+   ],
+   "source": "atlas",
+   "problem": "Decode throughput does not predict how long a coding exercise takes or whether it passes; the whole agent run also includes edits, test retries and timeouts."
+  },
+  {
+   "n": 126,
+   "date": "2026-11-28",
+   "slug": "proxmox-lvm-thin-pool-outage",
+   "title": "When My Proxmox Thin Pool Filled Up",
+   "labels": [
+    "storage",
+    "reliability",
+    "alerting"
+   ],
+   "source": "atlas",
+   "problem": "A full LVM thin pool paused three QEMU guests while Proxmox still listed them as running and the guest filesystems still showed free space."
   }
  ],
  "backlog": [
