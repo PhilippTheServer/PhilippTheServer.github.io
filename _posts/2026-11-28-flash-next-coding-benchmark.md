@@ -39,7 +39,6 @@ On November 19–20 I ran IQ3 through OpenCode on the same exercises, with think
 | Setup | First-attempt passes | Final passes | Median time | Mean time |
 | --- | ---: | ---: | ---: | ---: |
 | Aider · IQ3_XXS · medium reasoning (reference) | 84/225 | 182/225 (80.9%) | 49.7 s | 85.4 s |
-| OpenCode · IQ3_XXS · medium reasoning (not run) | — | — | — | — |
 | OpenCode · IQ3_XXS · thinking off | — | 196/225 (87.1%) | 44.6 s | 140.7 s |
 
 OpenCode had **23 agent timeouts**. One of those still passed the final tests: the code was finished, even if the agent hadn't reached the same conclusion. An exit status tells me how the process ended; the tests tell me what it left behind. I want both in the results.
