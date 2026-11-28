@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Flash-Next: Decode Speed and Coding Time"
+subtitle: "On 225 Aider exercises, the slower-decoding profile solved more exercises and took less time per exercise on average."
 date: 2026-11-28 00:10:00 +0100
 tags: [llm, testing]
 description: "I tested two Flash-Next profiles on 225 coding exercises and measured how decode speed, test passes, and agent timeouts shaped the result."
