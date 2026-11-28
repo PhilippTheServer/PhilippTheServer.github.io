@@ -7,11 +7,15 @@ tags: [llm, testing]
 description: "I tested two Flash-Next profiles on 225 coding exercises and measured how decode speed, test passes, and agent timeouts shaped the result."
 ---
 
+Atlas is my home server: a 16-core AMD Threadripper PRO 3955WX, 96 GB of ECC RAM, and one Radeon AI PRO R9700 with 32 GB of VRAM. It runs Proxmox, and I pass the GPU through to a Linux VM with 48 GiB of RAM. Before this experiment, that VM served Qwen3.8-27B for my coding agents through `llama.cpp`. I've written about the [local inference setup](/posts/atlas-agentic-ops/) and separately about [how llama-swap loads models on one GPU](/posts/llama-swap-model-swapping/).
+
 ## The problem
 
-I ran two quantized builds of Qwen3.8 Flash-Next on Atlas to decide which one to serve for coding. The smaller `IQ2_XS` build decoded faster. The `IQ3_XXS` build passed 27 more exercises in Aider and took about 14% less time per exercise on average. The two 14% figures point in opposite directions: IQ3 decoded about 14% **slower** in the synthetic check.
+I wanted to see if Qwen3.8 Flash-Next could do a better job on code without buying another GPU. Flash-Next is a mixture-of-experts model: it uses only some of its expert weights for each token, but it still needs access to all of them. I also wanted a 128K context window so the agent had room for source files and test output. That meant budgeting for the attention cache as well as the weights.
 
-That result changed which build I serve. It also made me look more closely at what the stopwatch was measuring.
+[Strata](https://github.com/Niko1221/Strata) made it possible on the hardware I had. It lets some experts run on the CPU rather than keeping every weight on the GPU, and I used its 8-bit attention cache to keep context memory down. Even the smaller `IQ2_XS` build was using 31.4 GiB of VRAM after a 128K test prompt. That was a snapshot, not a peak, but it gives you an idea of how much room there was to rearrange the furniture. I got both that build and the higher-precision `IQ3_XXS` build running at 128K.
+
+Getting a reply back told me the model fit. It didn't tell me which build to serve. IQ2 decoded faster, but IQ3 solved 27 more of Aider's coding exercises and took about 14% less time per exercise on average. To make sense of that, I had to look at what each stopwatch actually measured.
 
 ## Working through it
 
