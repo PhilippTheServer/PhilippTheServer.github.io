@@ -1667,6 +1667,31 @@
    ],
    "source": "atlas",
    "problem": "A full LVM thin pool paused three QEMU guests while Proxmox still listed them as running and the guest filesystems still showed free space."
+  },
+  {
+   "n": 127,
+   "date": "2026-12-07",
+   "slug": "macos-ethernet-hotspot-service-order",
+   "title": "My Mac Lost Internet When I Plugged In Ethernet",
+   "labels": [
+    "networking",
+    "dns"
+   ],
+   "source": "site networking",
+   "problem": "A wired LAN without internet took over the default route from a working iPhone hotspot, even though only local server traffic needed the wired connection."
+  },
+  {
+   "n": 128,
+   "date": "2026-12-07",
+   "slug": "proxmox-passthrough-ssd-instead-of-gpu",
+   "title": "My Proxmox VM Got an SSD Instead of a GPU",
+   "labels": [
+    "linux",
+    "storage",
+    "reliability"
+   ],
+   "source": "atlas",
+   "problem": "A chassis move changed PCI enumeration, so a stale GPU passthrough address handed a host NVMe drive to the inference guest and took its thin pool offline."
   }
  ],
  "backlog": [
