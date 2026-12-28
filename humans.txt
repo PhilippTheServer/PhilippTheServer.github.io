@@ -11,8 +11,8 @@ sitemap: false
   Site: {{ site.url }}
 
 /* THANKS */
-  Everyone at AI-Gruppe and open Skunkforce e.V. who lets me take things
-  apart, and everyone who noticed before I did.
+  Everyone at AI-Gruppe and formerly at open Skunkforce e.V. who helped me
+  take things apart, and everyone who noticed before I did.
 
 /* SITE */
   Standards: HTML5, CSS3, schema.org JSON-LD, JSON Resume

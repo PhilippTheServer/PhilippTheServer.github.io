@@ -46,11 +46,6 @@ affiliation:
   url: "https://www.ruhr-uni-bochum.de/"
 memberOf:
   - "@type": "Organization"
-    name: "open Skunkforce e.V."
-    url: "https://skunkforce.org/"
-    sameAs:
-      - "https://github.com/skunkforce"
-  - "@type": "Organization"
     name: "OpenTaberna"
     url: "https://opentaberna.de"
     description: "Headless, open-source (Apache-2.0) web shop for self-hosting."

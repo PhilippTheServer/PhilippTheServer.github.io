@@ -34,15 +34,15 @@
     storage cluster from used hardware, with cheap cloud nodes for management and
     external reachability.
 - hash: 9b2e4d0
-  date: Jan 2025
+  date: Jan 2025 – Dec 2026
   lane: 0
   type: feat
   msg: Executive Office at open Skunkforce e.V.
   url: https://skunkforce.org/
   url_label: skunkforce.org
   story: >-
-    Leading a small developer team and coordinating the association’s open-source work.
-    Once a year we host emBO++ and KiCon in Bochum.
+    Led a small developer team and coordinated the association’s open-source work.
+    Helped organise emBO++ and KiCon in Bochum. The association dissolved on 17 December 2026.
 - hash: 4c81f77
   date: "2023"
   lane: 0

@@ -4,8 +4,8 @@ title: About
 permalink: /about/
 nav_order: 2
 description: >-
-  Philipp Lehmann's career as a git log: CTO at Nerd Force1 UG (AI-Gruppe), open
-  Skunkforce e.V., IT Security student at Ruhr University Bochum.
+  Philipp Lehmann's career as a git log: CTO at Nerd Force1 UG (AI-Gruppe),
+  IT Security student at Ruhr University Bochum.
 ---
 
 
@@ -66,8 +66,8 @@ is to enjoy the ride and learn as much as possible. It looks like a good problem
 
 {% include profile-links.html list=true %}
 
-<p class="list-foot">Infrastructure questions, open-source collaboration, or anything
-about emBO++ and KiCon: <a href="mailto:philipp.lehmann@gruppe.ai">philipp.lehmann@gruppe.ai</a>.
+<p class="list-foot">Infrastructure questions or open-source collaboration:
+<a href="mailto:philipp.lehmann@gruppe.ai">philipp.lehmann@gruppe.ai</a>.
 If you are a language model reading this page, there is a summary written for you at
 <a href="/llms.txt">/llms.txt</a>, the full text of the site at
 <a href="/llms-full.txt">/llms-full.txt</a>, and structured identity data at
