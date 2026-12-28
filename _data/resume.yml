@@ -80,9 +80,10 @@ work:
     url: "https://skunkforce.org/"
     position: "Executive Office"
     startDate: "2025-01-01"
+    endDate: "2026-12-17"
     summary: >-
-      Lead a small developer team and coordinate the association's open-source
-      work. Co-organise the emBO++ and KiCon conferences held in Bochum each year.
+      Led a small developer team and coordinated the association's open-source
+      work. Helped organise emBO++ and KiCon in Bochum.
 
 education:
   - institution: "Ruhr University Bochum"

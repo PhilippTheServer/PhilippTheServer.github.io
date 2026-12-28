@@ -262,7 +262,7 @@ end
 
 if profile
   skunk = Array(profile["memberOf"]).find { |o| o["name"] == "open Skunkforce e.V." }
-  fail!("profile.json: open Skunkforce's url must be https://skunkforce.org/") unless skunk && skunk["url"] == "https://skunkforce.org/"
+  fail!("profile.json: memberOf still lists open Skunkforce e.V.") if skunk
   talk = profile["performerIn"]
   fail!("profile.json: performerIn must name the pkcds4k talk") unless talk.is_a?(Hash) && talk["name"].to_s.include?("pkcds4k")
 end

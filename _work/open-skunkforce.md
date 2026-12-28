@@ -2,15 +2,15 @@
 title: open Skunkforce e.V.
 order: 5
 group: side
-year: since 2025
+year: 2025–2026
 role: Executive Office
-status: community
+status: dissolved
 stack: open source · events
 website: https://skunkforce.org/
 photo: emBO++ in Bochum
 description: >-
-  I lead a small developer team, coordinate the association’s open-source work, and help
-  host emBO++ and KiCon in Bochum every year.
+  I led a small developer team, coordinated the association’s open-source work, and helped
+  organise emBO++ and KiCon in Bochum. The association dissolved on 17 December 2026.
 highlights:
   - "[emBO++](https://www.embo.io/): the international embedded systems conference"
   - "KiCon, also in Bochum"
