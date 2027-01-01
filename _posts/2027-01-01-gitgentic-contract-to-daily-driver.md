@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "GitGentic: Six Weeks from Contract to Daily Driver"
+title: "GitGentic: Building a Self-Hosted Git Forge for Agents"
 subtitle: "Six gates an agent had to pass, an enum value I confidently invented, a build machine I froze, and one measurement I still owe myself."
 date: 2027-01-01 12:00:00 +0100
 tags: [rust, agents, api-design, architecture, frontend, testing, ci-cd]
