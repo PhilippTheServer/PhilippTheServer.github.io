@@ -1692,6 +1692,23 @@
    ],
    "source": "atlas",
    "problem": "A chassis move changed PCI enumeration, so a stale GPU passthrough address handed a host NVMe drive to the inference guest and took its thin pool offline."
+  },
+  {
+   "n": 129,
+   "date": "2027-01-01",
+   "slug": "gitgentic-contract-to-daily-driver",
+   "title": "GitGentic: Six Weeks from Contract to Daily Driver",
+   "labels": [
+    "rust",
+    "agents",
+    "api-design",
+    "architecture",
+    "frontend",
+    "testing",
+    "ci-cd"
+   ],
+   "source": "GitGentic",
+   "problem": "A forge built for agents had to close six agent gates, host my own repositories, and keep four generated surfaces from drifting apart."
   }
  ],
  "backlog": [

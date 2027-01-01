@@ -196,6 +196,13 @@ def article(page_html, slug):
         elif el.name in ("h2", "h3", "h4", "p"):
             seq.append({"kind": el.name, "text": norm_text(el.get_text()), **inline(el)})
             parts.append(clean(el))
+        elif el.name == "figure" and el.find("img") and el.find("figcaption"):
+            # Medium fetches a pasted image itself, so its address must be absolute. A figure
+            # without a caption would be a block without text, which compare() counts as empty.
+            cap = el.find("figcaption")
+            src = urllib.parse.urljoin(f"{SITE}/posts/{slug}/", el.find("img")["src"])
+            seq.append({"kind": "figure", "text": norm_text(cap.get_text()), **inline(cap)})
+            parts.append(f'<figure><img src="{html.escape(src)}">{clean(cap)}</figure>')
         else:
             raise ValueError(f"{slug}: no Medium equivalent for top-level <{el.name}>")
 

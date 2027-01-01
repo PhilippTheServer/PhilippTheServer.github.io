@@ -34,7 +34,7 @@ STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "
 PROFILE = Path.home() / ".local/share/medium-import-browser"
 CDP = "http://127.0.0.1:9222"
 CHROME = "/opt/google/chrome/chrome"
-WANT_TAG = {"h2": "H3", "h3": "H4", "h4": "H4", "p": "P", "li": "LI", "fill": "PRE"}
+WANT_TAG = {"h2": "H3", "h3": "H4", "h4": "H4", "p": "P", "li": "LI", "fill": "PRE", "figure": "FIGURE"}
 
 
 def log(msg):
