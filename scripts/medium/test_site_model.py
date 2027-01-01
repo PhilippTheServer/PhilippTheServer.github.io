@@ -51,6 +51,29 @@ def test_code_inside_a_list_item_splits_the_list(art):
     assert art["fills"][1] == {"text": "echo hi", "label": "Bash"}
 
 
+def test_a_figure_keeps_its_caption_and_an_absolute_image_address():
+    figure = '<figure><img src="/assets/img/a.png" alt="An alt." width="2" height="1" loading="lazy">'
+    figure += "<figcaption>A <code>caption</code>.</figcaption></figure>"
+    art = sm.article(PAGE.replace("<p>After.</p>", figure), "s")
+    assert art["seq"][3] == {
+        "kind": "figure",
+        "text": "A caption.",
+        "links": "",
+        "code": "caption",
+        "strong": "",
+        "em": "",
+    }
+    assert (
+        f'<figure><img src="{sm.SITE}/assets/img/a.png"><figcaption>A <code>caption</code>.</figcaption></figure>'
+        in art["html"]
+    )
+
+
+def test_a_figure_without_a_caption_has_no_medium_equivalent():
+    with pytest.raises(ValueError, match="figure"):
+        sm.article(PAGE.replace("<p>After.</p>", '<figure><img src="/a.png"></figure>'), "s")
+
+
 def test_a_table_becomes_aligned_plain_text(art):
     assert art["fills"][2] == {"text": "A          Bee\n---------  ---\nlong cell  b", "label": "Plain Text"}
 
